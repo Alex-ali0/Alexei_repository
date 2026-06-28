@@ -36,6 +36,36 @@ def test_add_new_user(setup_database, connection):
     user = cursor.fetchone()
     assert user, "Пользователь должен быть добавлен в базу данных."
 
+
+def test_authenticate_user_failure(setup_database):
+    """Тест неудачной аутентификации с неверным паролем."""
+    add_user('testuser', 'test@example.com', 'correct_password')
+    assert authenticate_user('testuser', 'wrong_password') == False, "Аутентификация не должна завершиться с неправельным паролем"
+
+def test_authenticate_user_success(setup_database):
+    add_user('auth_user', 'auth@example.com', 'secure_password')
+    result = authenticate_user('auth_user', 'secure_password')
+    assert result == True, "Аутентификация с правильными данными"
+
+
+
+
+def test_display_users(capsys, setup_database):
+    add_user('user1', 'user1@example.com', 'pass1')
+    add_user('user2', 'user2@example.com', 'pass2')
+    add_user('user3', 'user3@example.com', 'pass3')
+
+    display_users()
+    captured = capsys.readouterr()
+
+    assert 'Логин: user1, Электронная почта: user1@example.com' in captured.out
+    assert 'Логин: user2, Электронная почта: user2@example.com' in captured.out
+    assert 'Логин: user3, Электронная почта: user3@example.com' in captured.out
+
+    assert 'pass1' not in captured.out
+    assert 'pass2' not in captured.out
+    assert 'pass3' not in captured.out
+
 # Возможные варианты тестов:
 """
 Тест добавления пользователя с существующим логином.
